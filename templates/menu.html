@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Menu - Veer Restaurant</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Poppins', sans-serif; background: linear-gradient(135deg, #1a1a2e, #16213e, #0f3460); min-height: 100vh; color: white; }
+    nav { display: flex; justify-content: space-between; align-items: center; padding: 20px 60px; background: rgba(255,255,255,0.05); backdrop-filter: blur(10px); }
+    nav .logo { font-family: 'Playfair Display', serif; font-size: 28px; color: #f5a623; }
+    nav a { color: white; text-decoration: none; margin-left: 30px; font-size: 15px; transition: color 0.3s; }
+    nav a:hover { color: #f5a623; }
+    .cart-icon { position: relative; cursor: pointer; }
+    .cart-count { position: absolute; top: -8px; right: -8px; background: #f53b57; color: white; border-radius: 50%; width: 18px; height: 18px; font-size: 11px; display: flex; align-items: center; justify-content: center; font-weight: 700; }
+    .page-header { text-align: center; padding: 50px 20px 30px; }
+    .page-header h1 { font-family: 'Playfair Display', serif; font-size: 48px; color: #f5a623; margin-bottom: 10px; }
+    .page-header p { color: #aaa; font-size: 16px; }
+    .layout { display: flex; gap: 25px; max-width: 1100px; margin: 0 auto; padding: 20px 30px 60px; }
+    .menu-side { flex: 1; }
+    .cart-side { width: 320px; position: sticky; top: 20px; align-self: flex-start; }
+    .menu-section { margin-bottom: 40px; }
+    .section-title { font-family: 'Playfair Display', serif; font-size: 24px; color: #f5a623; margin-bottom: 15px; padding-bottom: 8px; border-bottom: 1px solid rgba(245,166,35,0.3); }
+    .menu-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 15px; }
+    .menu-item { background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.1); border-radius: 15px; padding: 18px; transition: all 0.3s; display: flex; flex-direction: column; }
+    .menu-item:hover { border-color: rgba(245,166,35,0.4); transform: translateY(-3px); }
+    .item-img { font-size: 45px; text-align: center; margin-bottom: 10px; filter: drop-shadow(0 4px 6px rgba(0,0,0,0.3)); }
+    .item-badges { min-height: 24px; margin-bottom: 8px; }
+    .badge-popular { background: linear-gradient(135deg, #f5a623, #f53b57); color: white; font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 50px; }
+    .badge-new { background: linear-gradient(135deg, #11998e, #38ef7d); color: #1a1a2e; font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 50px; }
+    .item-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .item-name { font-size: 14px; font-weight: 600; }
+    .item-price { color: #f5a623; font-weight: 700; font-size: 14px; }
+    .spice-level { display: flex; align-items: center; gap: 5px; margin-bottom: 12px; }
+    .spice-label { color: #aaa; font-size: 12px; }
+    .spice-dot { width: 10px; height: 10px; border-radius: 50%; background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.2); }
+    .spice-dot.filled { background: linear-gradient(135deg, #f5a623, #f53b57); border: none; }
+    .spice-text { color: #f5a623; font-size: 11px; font-weight: 600; margin-left: 3px; }
+    .add-btn { width: 100%; padding: 9px; background: linear-gradient(135deg, #f5a623, #f53b57); border: none; border-radius: 8px; color: white; font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.3s; font-family: 'Poppins', sans-serif; margin-top: auto; }
+    .add-btn:hover { transform: scale(1.02); box-shadow: 0 5px 15px rgba(245,166,35,0.4); }
+    .cart-box { background: rgba(255,255,255,0.07); border: 1px solid rgba(245,166,35,0.3); border-radius: 20px; padding: 25px; }
+    .cart-box h3 { font-family: 'Playfair Display', serif; color: #f5a623; font-size: 22px; margin-bottom: 20px; }
+    .cart-items { min-height: 100px; margin-bottom: 20px; }
+    .cart-empty { color: #666; text-align: center; padding: 30px 0; font-size: 14px; }
+    .cart-item { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,0.07); font-size: 13px; }
+    .cart-item-name { color: #ddd; flex: 1; }
+    .cart-item-qty { color: #f5a623; font-weight: 700; margin: 0 10px; }
+    .cart-item-price { color: white; font-weight: 600; }
+    .remove-btn { background: none; border: none; color: #f53b57; cursor: pointer; font-size: 16px; margin-left: 8px; }
+    .cart-total { display: flex; justify-content: space-between; font-weight: 700; font-size: 16px; margin-bottom: 20px; padding-top: 15px; border-top: 1px solid rgba(255,255,255,0.15); }
+    .cart-total span:last-child { color: #f5a623; }
+    .checkout-btn { width: 100%; padding: 14px; background: linear-gradient(135deg, #f5a623, #f53b57); border: none; border-radius: 50px; color: white; font-size: 15px; font-weight: 700; cursor: pointer; font-family: 'Poppins', sans-serif; transition: all 0.3s; }
+    .checkout-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(245,166,35,0.5); }
+    .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.7); z-index: 1000; align-items: center; justify-content: center; }
+    .modal-overlay.active { display: flex; }
+    .modal { background: #1a1a2e; border: 1px solid rgba(245,166,35,0.3); border-radius: 20px; padding: 40px; width: 90%; max-width: 450px; }
+    .modal h2 { font-family: 'Playfair Display', serif; color: #f5a623; font-size: 26px; margin-bottom: 25px; }
+    .modal input { width: 100%; padding: 12px 16px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.15); background: rgba(255,255,255,0.08); color: white; font-size: 14px; font-family: 'Poppins', sans-serif; outline: none; margin-bottom: 15px; }
+    .modal input:focus { border-color: #f5a623; }
+    .modal input::placeholder { color: #888; }
+    .modal-btn { width: 100%; padding: 14px; background: linear-gradient(135deg, #f5a623, #f53b57); border: none; border-radius: 50px; color: white; font-size: 15px; font-weight: 700; cursor: pointer; font-family: 'Poppins', sans-serif; margin-top: 5px; }
+    .modal-close { float: right; background: none; border: none; color: #aaa; font-size: 22px; cursor: pointer; margin-top: -10px; }
+    #noResults { display: none; text-align: center; color: #aaa; padding: 30px; font-size: 15px; }
+  </style>
+</head>
+<body>
+
+<nav>
+  <div class="logo">🍽️ Veer Restaurant</div>
+  <div style="display:flex; align-items:center;">
+    <a href="/">Home</a>
+    <a href="/menu">Menu</a>
+    <a href="/book">Book Table</a>
+    <a href="/rooms">🏨 Book Room</a>
+    <a href="/about">About</a>
+    <a href="/contact">Contact</a>
+    <a href="/offers">Offers</a>
+    <a href="/gallery">Gallery</a>
+    <div class="cart-icon" style="margin-left:30px;" onclick="document.querySelector('.cart-side').scrollIntoView({behavior:'smooth'})">
+      🛒 <span class="cart-count" id="cartCount">0</span>
+    </div>
+  </div>
+</nav>
+
+<div class="page-header">
+  <h1>Our Menu</h1>
+  <p>Fresh ingredients, authentic recipes, unforgettable taste</p>
+</div>
+
+<!-- Search Bar -->
+<div style="display:flex; justify-content:center; margin-bottom:30px; padding: 0 30px;">
+  <div style="position:relative; width:100%; max-width:500px;">
+    <input type="text" id="menuSearch" placeholder="Search menu items..."
+      oninput="searchMenu()"
+      style="width:100%; padding:14px 50px 14px 20px; border-radius:50px;
+             border:1px solid rgba(245,166,35,0.4); background:rgba(255,255,255,0.08);
+             color:white; font-size:15px; font-family:'Poppins',sans-serif; outline:none;">
+    <span style="position:absolute; right:18px; top:50%; transform:translateY(-50%); font-size:18px;">🔍</span>
+  </div>
+</div>
+<div id="noResults">No items found for your search.</div>
+
+<div class="layout">
+  <div class="menu-side">
+
+    <!-- Main Dishes -->
+    <div class="menu-section">
+      <div class="section-title">Main Dishes</div>
+      <div class="menu-grid">
+
+        <div class="menu-item">
+          <div class="item-img">🍛</div>
+          <div class="item-badges"><span class="badge-popular">⭐ Popular</span></div>
+          <div class="item-top"><span class="item-name">Biryani</span><span class="item-price">Rs 300</span></div>
+          <div class="spice-level"><span class="spice-label">Spice:</span><span class="spice-dot filled"></span><span class="spice-dot filled"></span><span class="spice-dot"></span><span class="spice-text">Medium</span></div>
+          <button class="add-btn" onclick="addToCart('Biryani', 300)">+ Add to Cart</button>
+        </div>
+
+        <div class="menu-item">
+          <div class="item-img">🍲</div>
+          <div class="item-badges"><span class="badge-popular">⭐ Popular</span></div>
+          <div class="item-top"><span class="item-name">Chicken Karahi</span><span class="item-price">Rs 1,500</span></div>
+          <div class="spice-level"><span class="spice-label">Spice:</span><span class="spice-dot filled"></span><span class="spice-dot filled"></span><span class="spice-dot filled"></span><span class="spice-text">Hot</span></div>
+          <button class="add-btn" onclick="addToCart('Chicken Karahi', 1500)">+ Add to Cart</button>
+        </div>
+
+        <div class="menu-item">
+          <div class="item-img">🥘</div>
+          <div class="item-badges"></div>
+          <div class="item-top"><span class="item-name">Mutton Karahi</span><span class="item-price">Rs 2,200</span></div>
+          <div class="spice-level"><span class="spice-label">Spice:</span><span class="spice-dot filled"></span><span class="spice-dot filled"></span><span class="spice-dot filled"></span><span class="spice-text">Hot</span></div>
+          <button class="add-btn" onclick="addToCart('Mutton Karahi', 2200)">+ Add to Cart</button>
+        </div>
+
+        <div class="menu-item">
+          <div class="item-img">🍗</div>
+          <div class="item-badges"></div>
+          <div class="item-top"><span class="item-name">Chicken Handi</span><span class="item-price">Rs 1,200</span></div>
+          <div class="spice-level"><span class="spice-label">Spice:</span><span class="spice-dot filled"></span><span class="spice-dot"></span><span class="spice-dot"></span><span class="spice-text">Mild</span></div>
+          <button class="add-btn" onclick="addToCart('Chicken Handi', 1200)">+ Add to Cart</button>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Fast Food -->
+    <div class="menu-section">
+      <div class="section-title">Fast Food</div>
+      <div class="menu-grid">
+
+        <div class="menu-item">
+          <div class="item-img">🍔</div>
+          <div class="item-badges"><span class="badge-popular">⭐ Popular</span></div>
+          <div class="item-top"><span class="item-name">Zinger Burger</span><span class="item-price">Rs 500</span></div>
+          <div class="spice-level"><span class="spice-label">Spice:</span><span class="spice-dot filled"></span><span class="spice-dot filled"></span><span class="spice-dot"></span><span class="spice-text">Medium</span></div>
+          <button class="add-btn" onclick="addToCart('Zinger Burger', 500)">+ Add to Cart</button>
+        </div>
+
+        <div class="menu-item">
+          <div class="item-img">🍔</div>
+          <div class="item-badges"></div>
+          <div class="item-top"><span class="item-name">Beef Burger</span><span class="item-price">Rs 600</span></div>
+          <div class="spice-level"><span class="spice-label">Spice:</span><span class="spice-dot filled"></span><span class="spice-dot"></span><span class="spice-dot"></span><span class="spice-text">Mild</span></div>
+          <button class="add-btn" onclick="addToCart('Beef Burger', 600)">+ Add to Cart</button>
+        </div>
+
+        <div class="menu-item">
+          <div class="item-img">🍕</div>
+          <div class="item-badges"></div>
+          <div class="item-top"><span class="item-name">Pizza Small</span><span class="item-price">Rs 1,200</span></div>
+          <div class="spice-level"><span class="spice-label">Spice:</span><span class="spice-dot filled"></span><span class="spice-dot"></span><span class="spice-dot"></span><span class="spice-text">Mild</span></div>
+          <button class="add-btn" onclick="addToCart('Pizza Small', 1200)">+ Add to Cart</button>
+        </div>
+
+        <div class="menu-item">
+          <div class="item-img">🍕</div>
+          <div class="item-badges"><span class="badge-new">🆕 New</span></div>
+          <div class="item-top"><span class="item-name">Pizza Large</span><span class="item-price">Rs 2,000</span></div>
+          <div class="spice-level"><span class="spice-label">Spice:</span><span class="spice-dot filled"></span><span class="spice-dot filled"></span><span class="spice-dot"></span><span class="spice-text">Medium</span></div>
+          <button class="add-btn" onclick="addToCart('Pizza Large', 2000)">+ Add to Cart</button>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Drinks -->
+    <div class="menu-section">
+      <div class="section-title">Drinks</div>
+      <div class="menu-grid">
+
+        <div class="menu-item">
+          <div class="item-img">🥤</div>
+          <div class="item-badges"></div>
+          <div class="item-top"><span class="item-name">Coke</span><span class="item-price">Rs 150</span></div>
+          <div class="spice-level"><span class="spice-label">Type:</span><span class="spice-text" style="color:#4fc3f7;">Cold Drink</span></div>
+          <button class="add-btn" onclick="addToCart('Coke', 150)">+ Add to Cart</button>
+        </div>
+
+        <div class="menu-item">
+          <div class="item-img">🥤</div>
+          <div class="item-badges"></div>
+          <div class="item-top"><span class="item-name">Sprite</span><span class="item-price">Rs 150</span></div>
+          <div class="spice-level"><span class="spice-label">Type:</span><span class="spice-text" style="color:#4fc3f7;">Cold Drink</span></div>
+          <button class="add-btn" onclick="addToCart('Sprite', 150)">+ Add to Cart</button>
+        </div>
+
+        <div class="menu-item">
+          <div class="item-img">🍹</div>
+          <div class="item-badges"><span class="badge-popular">⭐ Popular</span></div>
+          <div class="item-top"><span class="item-name">Fresh Juice</span><span class="item-price">Rs 250</span></div>
+          <div class="spice-level"><span class="spice-label">Type:</span><span class="spice-text" style="color:#4fc3f7;">Fresh</span></div>
+          <button class="add-btn" onclick="addToCart('Fresh Juice', 250)">+ Add to Cart</button>
+        </div>
+
+        <div class="menu-item">
+          <div class="item-img">🥛</div>
+          <div class="item-badges"><span class="badge-popular">⭐ Popular</span></div>
+          <div class="item-top"><span class="item-name">Lassi</span><span class="item-price">Rs 200</span></div>
+          <div class="spice-level"><span class="spice-label">Type:</span><span class="spice-text" style="color:#4fc3f7;">Traditional</span></div>
+          <button class="add-btn" onclick="addToCart('Lassi', 200)">+ Add to Cart</button>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Desserts -->
+    <div class="menu-section">
+      <div class="section-title">Desserts</div>
+      <div class="menu-grid">
+
+        <div class="menu-item">
+          <div class="item-img">🍦</div>
+          <div class="item-badges"><span class="badge-popular">⭐ Popular</span></div>
+          <div class="item-top"><span class="item-name">Ice Cream</span><span class="item-price">Rs 200</span></div>
+          <div class="spice-level"><span class="spice-label">Type:</span><span class="spice-text" style="color:#a78bfa;">Sweet</span></div>
+          <button class="add-btn" onclick="addToCart('Ice Cream', 200)">+ Add to Cart</button>
+        </div>
+
+        <div class="menu-item">
+          <div class="item-img">🍮</div>
+          <div class="item-badges"></div>
+          <div class="item-top"><span class="item-name">Gulab Jamun</span><span class="item-price">Rs 180</span></div>
+          <div class="spice-level"><span class="spice-label">Type:</span><span class="spice-text" style="color:#a78bfa;">Traditional Sweet</span></div>
+          <button class="add-btn" onclick="addToCart('Gulab Jamun', 180)">+ Add to Cart</button>
+        </div>
+
+        <div class="menu-item">
+          <div class="item-img">🍚</div>
+          <div class="item-badges"></div>
+          <div class="item-top"><span class="item-name">Kheer</span><span class="item-price">Rs 150</span></div>
+          <div class="spice-level"><span class="spice-label">Type:</span><span class="spice-text" style="color:#a78bfa;">Traditional Sweet</span></div>
+          <button class="add-btn" onclick="addToCart('Kheer', 150)">+ Add to Cart</button>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Cart -->
+  <div class="cart-side">
+    <div class="cart-box">
+      <h3>🛒 Your Cart</h3>
+      <div class="cart-items" id="cartItems">
+        <div class="cart-empty">Your cart is empty.<br>Add items from the menu!</div>
+      </div>
+      <div class="cart-total">
+        <span>Total:</span>
+        <span id="cartTotal">Rs 0</span>
+      </div>
+      <button class="checkout-btn" onclick="openCheckout()">Place Order</button>
+    </div>
+  </div>
+</div>
+
+<!-- Checkout Modal -->
+<div class="modal-overlay" id="checkoutModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeCheckout()">✕</button>
+    <h2>Delivery Details</h2>
+    <form method="POST" action="/order" id="orderForm">
+      <input type="text" name="name" placeholder="Your Full Name" required>
+      <input type="email" name="email" placeholder="Email Address" required>
+      <input type="tel" name="phone" placeholder="Phone Number" required>
+      <input type="text" name="address" placeholder="Delivery Address" required>
+      <input type="hidden" name="items" id="hiddenItems">
+      <input type="hidden" name="total" id="hiddenTotal">
+      <button type="submit" class="modal-btn">Confirm Order</button>
+    </form>
+  </div>
+</div>
+
+<!-- WhatsApp Floating Button -->
+<a href="https://wa.me/923001234567" target="_blank" class="whatsapp-float">
+  <svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" viewBox="0 0 24 24" fill="white">
+    <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>
+  </svg>
+</a>
+
+<!-- Social Media Bar -->
+<div class="social-bar">
+<a href="https://www.facebook.com/share/1CVfGJ6Eyo/" target="_blank" title="Facebook" style="background:#1877f2; width:42px; height:42px; display:flex; align-items:center; justify-content:center; border-radius:0 8px 8px 0; transition: width 0.3s;">
+    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="white"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
+</a>
+<a href="https://www.instagram.com/adeeb_7214?igsh=MXB3eXVtMTdkb2Jhbg==" target="_blank" title="Instagram" style="background:#e1306c; width:42px; height:42px; display:flex; align-items:center; justify-content:center; border-radius:0 8px 8px 0; transition: width 0.3s;">
+    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="white"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/></svg>
+</a>
+<a href="https://wa.me/qr/MF6L32TUJOCNC1" target="_blank" title="WhatsApp" style="background:#25d366; width:42px; height:42px; display:flex; align-items:center; justify-content:center; border-radius:0 8px 8px 0; transition: width 0.3s;">
+    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="white"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+</a>
+</div>
+
+<style>
+.whatsapp-float { position: fixed; bottom: 30px; right: 30px; background: #25d366; width: 60px; height: 60px; border-radius: 50%; display: flex; align-items: center; justify-content: center; box-shadow: 0 6px 20px rgba(37,211,102,0.5); z-index: 9999; transition: all 0.3s; animation: pulse 2s infinite; }
+.whatsapp-float:hover { transform: scale(1.1); box-shadow: 0 10px 30px rgba(37,211,102,0.7); }
+@keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(37,211,102,0.6); } 70% { box-shadow: 0 0 0 15px rgba(37,211,102,0); } 100% { box-shadow: 0 0 0 0 rgba(37,211,102,0); } }
+.social-bar { position: fixed; left: 0; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; gap: 2px; z-index: 9999; }
+.social-bar a { width: 42px; height: 42px; display: flex; align-items: center; justify-content: center; transition: all 0.3s; border-radius: 0 8px 8px 0; }
+.social-bar a:nth-child(1) { background: #1877f2; }
+.social-bar a:nth-child(2) { background: #e1306c; }
+.social-bar a:nth-child(3) { background: #25d366; }
+.social-bar a:hover { width: 55px; }
+</style>
+
+<script>
+  let cart = [];
+
+  function addToCart(name, price) {
+    const existing = cart.find(i => i.name === name);
+    if (existing) existing.qty++;
+    else cart.push({ name, price, qty: 1 });
+    renderCart();
+  }
+
+  function removeFromCart(name) {
+    cart = cart.filter(i => i.name !== name);
+    renderCart();
+  }
+
+  function renderCart() {
+    const container = document.getElementById('cartItems');
+    const countEl = document.getElementById('cartCount');
+    const totalEl = document.getElementById('cartTotal');
+
+    if (cart.length === 0) {
+      container.innerHTML = '<div class="cart-empty">Your cart is empty.<br>Add items from the menu!</div>';
+      countEl.textContent = '0';
+      totalEl.textContent = 'Rs 0';
+      return;
+    }
+
+    let total = 0;
+    let html = '';
+    let totalItems = 0;
+
+    cart.forEach(item => {
+      const subtotal = item.price * item.qty;
+      total += subtotal;
+      totalItems += item.qty;
+      html += `
+        <div class="cart-item">
+          <span class="cart-item-name">${item.name}</span>
+          <span class="cart-item-qty">x${item.qty}</span>
+          <span class="cart-item-price">Rs ${subtotal.toLocaleString()}</span>
+          <button class="remove-btn" onclick="removeFromCart('${item.name}')">✕</button>
+        </div>`;
+    });
+
+    container.innerHTML = html;
+    countEl.textContent = totalItems;
+    totalEl.textContent = 'Rs ' + total.toLocaleString();
+  }
+
+  function openCheckout() {
+    if (cart.length === 0) {
+      alert('Please add items to cart first!');
+      return;
+    }
+    const itemsStr = cart.map(i => `${i.name} x${i.qty}`).join(', ');
+    const total = cart.reduce((sum, i) => sum + i.price * i.qty, 0);
+    document.getElementById('hiddenItems').value = itemsStr;
+    document.getElementById('hiddenTotal').value = total;
+    document.getElementById('checkoutModal').classList.add('active');
+  }
+
+  function closeCheckout() {
+    document.getElementById('checkoutModal').classList.remove('active');
+  }
+
+  function searchMenu() {
+    const query = document.getElementById('menuSearch').value.toLowerCase();
+    const sections = document.querySelectorAll('.menu-section');
+    let totalVisible = 0;
+
+    sections.forEach(section => {
+      let sectionVisible = 0;
+      section.querySelectorAll('.menu-item').forEach(item => {
+        const name = item.querySelector('.item-name').textContent.toLowerCase();
+        if (name.includes(query)) {
+          item.style.display = 'flex';
+          sectionVisible++;
+          totalVisible++;
+        } else {
+          item.style.display = 'none';
+        }
+      });
+      section.style.display = sectionVisible > 0 ? 'block' : 'none';
+    });
+
+    document.getElementById('noResults').style.display = totalVisible === 0 ? 'block' : 'none';
+  }
+</script>
+
+</body>
+</html>

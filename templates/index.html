@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Veer Restaurant - Vehari</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Poppins', sans-serif; background: linear-gradient(135deg, #1a1a2e, #16213e, #0f3460); min-height: 100vh; color: white; }
+
+    nav { display: flex; justify-content: space-between; align-items: center; padding: 20px 60px; background: rgba(255,255,255,0.05); backdrop-filter: blur(10px); position: fixed; width: 100%; top: 0; z-index: 100; }
+    nav .logo { font-family: 'Playfair Display', serif; font-size: 28px; color: #f5a623; }
+    nav a { color: white; text-decoration: none; margin-left: 25px; font-size: 14px; transition: color 0.3s; }
+    nav a:hover { color: #f5a623; }
+
+    /* Hero Section with Restaurant Image */
+    .hero {
+      position: relative;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .hero-bg {
+      position: absolute;
+      inset: 0;
+      background: url('/static/restaurant.jpg') center/cover no-repeat;
+      filter: brightness(0.35);
+      z-index: 0;
+    }
+
+    /* Placeholder jab tak real image nahi */
+    .hero-bg-placeholder {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, #0f3460, #1a1a2e, #16213e);
+      z-index: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .placeholder-pattern {
+      width: 100%;
+      height: 100%;
+      background-image:
+        radial-gradient(circle at 20% 50%, rgba(245,166,35,0.08) 0%, transparent 50%),
+        radial-gradient(circle at 80% 20%, rgba(245,59,87,0.08) 0%, transparent 50%),
+        radial-gradient(circle at 50% 80%, rgba(15,52,96,0.5) 0%, transparent 50%);
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 1;
+      text-align: center;
+      padding: 0 20px;
+    }
+
+    .hero-tag {
+      display: inline-block;
+      background: rgba(245,166,35,0.2);
+      border: 1px solid rgba(245,166,35,0.4);
+      color: #f5a623;
+      padding: 8px 22px;
+      border-radius: 50px;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin-bottom: 25px;
+    }
+
+    .hero h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: 72px;
+      color: white;
+      margin-bottom: 15px;
+      text-shadow: 2px 2px 20px rgba(0,0,0,0.5);
+      line-height: 1.1;
+    }
+
+    .hero h1 span { color: #f5a623; }
+
+    .hero p {
+      font-size: 18px;
+      color: #ccc;
+      margin-bottom: 40px;
+      max-width: 550px;
+      margin-left: auto;
+      margin-right: auto;
+      line-height: 1.7;
+    }
+
+    .hero-location {
+      color: #aaa;
+      font-size: 14px;
+      margin-bottom: 40px;
+    }
+
+    .hero-location span { color: #f5a623; }
+
+    .btn-group { display: flex; justify-content: center; gap: 15px; flex-wrap: wrap; }
+
+    .btn { padding: 15px 38px; border-radius: 50px; font-size: 15px; font-weight: 600; text-decoration: none; transition: all 0.3s; }
+    .btn-primary { background: linear-gradient(135deg, #f5a623, #f53b57); color: white; box-shadow: 0 8px 25px rgba(245,166,35,0.4); }
+    .btn-primary:hover { transform: translateY(-3px); box-shadow: 0 12px 35px rgba(245,166,35,0.6); }
+    .btn-secondary { border: 2px solid #f5a623; color: #f5a623; }
+    .btn-secondary:hover { background: #f5a623; color: white; transform: translateY(-3px); }
+
+    .scroll-down {
+      position: absolute;
+      bottom: 30px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 1;
+      animation: bounce 2s infinite;
+      color: #aaa;
+      font-size: 13px;
+      text-align: center;
+    }
+
+    @keyframes bounce { 0%, 100% { transform: translateX(-50%) translateY(0); } 50% { transform: translateX(-50%) translateY(-8px); } }
+
+    /* Restaurant Image Section */
+    .restaurant-showcase {
+      padding: 80px 40px;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    .showcase-header {
+      text-align: center;
+      margin-bottom: 50px;
+    }
+
+    .showcase-header h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: 42px;
+      color: #f5a623;
+      margin-bottom: 12px;
+    }
+
+    .showcase-header p { color: #aaa; font-size: 16px; }
+
+    .showcase-grid {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr;
+      grid-template-rows: 280px 280px;
+      gap: 15px;
+      margin-bottom: 60px;
+    }
+
+    .showcase-img {
+      border-radius: 18px;
+      overflow: hidden;
+      position: relative;
+      cursor: pointer;
+    }
+
+    .showcase-img.large { grid-row: span 2; }
+
+    .showcase-img .img-placeholder {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.3s;
+    }
+
+    .showcase-img:hover .img-placeholder { filter: brightness(1.1); transform: scale(1.02); }
+
+    .showcase-img .img-emoji { font-size: 60px; margin-bottom: 12px; }
+    .showcase-img .img-label {
+      font-size: 14px;
+      font-weight: 600;
+      color: white;
+      background: rgba(0,0,0,0.4);
+      padding: 6px 18px;
+      border-radius: 50px;
+    }
+
+    .img-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(0,0,0,0.6), transparent);
+      display: flex;
+      align-items: flex-end;
+      padding: 20px;
+    }
+
+    .upload-hint {
+      background: rgba(245,166,35,0.15);
+      border: 1px dashed rgba(245,166,35,0.5);
+      border-radius: 15px;
+      padding: 20px;
+      text-align: center;
+      color: #f5a623;
+      font-size: 13px;
+      margin-bottom: 60px;
+    }
+
+    .upload-hint strong { display: block; font-size: 15px; margin-bottom: 5px; }
+
+    /* Features */
+    .features { display: flex; justify-content: center; gap: 25px; flex-wrap: wrap; margin-bottom: 60px; }
+    .feature-card { background: rgba(255,255,255,0.07); border: 1px solid rgba(245,166,35,0.2); border-radius: 20px; padding: 35px 28px; text-align: center; width: 240px; transition: all 0.3s; }
+    .feature-card:hover { transform: translateY(-8px); border-color: rgba(245,166,35,0.4); }
+    .feature-card .icon { font-size: 50px; margin-bottom: 15px; }
+    .feature-card h3 { color: #f5a623; margin-bottom: 10px; font-size: 17px; }
+    .feature-card p { color: #bbb; font-size: 13px; line-height: 1.7; }
+
+    /* Reviews */
+    .reviews-section { padding: 0 40px 60px; max-width: 1100px; margin: 0 auto; }
+    .reviews-section h2 { font-family: 'Playfair Display', serif; font-size: 38px; color: #f5a623; text-align: center; margin-bottom: 35px; }
+    .reviews-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px; }
+    .review-card { background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.1); border-radius: 18px; padding: 25px; transition: all 0.3s; }
+    .review-card:hover { border-color: rgba(245,166,35,0.3); transform: translateY(-4px); }
+    .review-top { display: flex; justify-content: space-between; margin-bottom: 10px; }
+    .reviewer { font-weight: 700; font-size: 15px; }
+    .stars { color: #f5a623; }
+    .review-text { color: #bbb; font-size: 13px; line-height: 1.7; }
+    .no-reviews { text-align: center; color: #666; padding: 30px; }
+
+    /* CTA */
+    .cta-section { text-align: center; padding: 60px 20px; background: rgba(255,255,255,0.03); border-top: 1px solid rgba(255,255,255,0.07); }
+    .cta-section h2 { font-family: 'Playfair Display', serif; font-size: 40px; color: #f5a623; margin-bottom: 15px; }
+    .cta-section p { color: #aaa; margin-bottom: 30px; font-size: 16px; }
+
+    footer { text-align: center; padding: 30px; color: #555; border-top: 1px solid rgba(255,255,255,0.07); font-size: 13px; }
+
+    @media(max-width: 768px) {
+      nav { padding: 15px 20px; }
+      .hero h1 { font-size: 42px; }
+      .showcase-grid { grid-template-columns: 1fr; grid-template-rows: auto; }
+      .showcase-img.large { grid-row: span 1; }
+    }
+  </style>
+</head>
+<body>
+
+<nav>
+  <div class="logo">🍽️ Veer Restaurant</div>
+  <div>
+    <a href="/">Home</a>
+    <a href="/menu">Menu</a>
+    <a href="/book">Book Table</a>
+    <a href="/rooms">🏨 Book Room</a>
+    <a href="/reviews">Reviews</a>
+    <a href="/offers">Offers</a>
+    <a href="/gallery">Gallery</a>
+    <a href="/about">About</a>
+    <a href="/contact">Contact</a>
+  </div>
+</nav>
+
+<!-- Hero Section -->
+<div class="hero">
+ <div class="hero-bg"></div>
+  <div class="hero-content">
+    <div class="hero-tag">⭐ Welcome to Vehari's Finest</div>
+    <h1>Veer <span>Restaurant</span></h1>
+    <p>Experience the finest dining with authentic flavors, warm hospitality and unforgettable memories.</p>
+    <div class="hero-location">📍 <span>Vehari, near Peer Murad</span> &nbsp;|&nbsp; 📞 <span>03261412699</span></div>
+    <div class="btn-group">
+      <a href="/book" class="btn btn-primary">📅 Book a Table</a>
+      <a href="/menu" class="btn btn-secondary">🍽️ View Menu</a>
+    </div>
+  </div>
+  <div class="scroll-down">↓ Scroll Down</div>
+</div>
+
+<!-- Restaurant Showcase -->
+<div class="restaurant-showcase">
+
+  <div class="showcase-header">
+    <h2>Our Restaurant</h2>
+    <p>A glimpse into our beautiful dining space</p>
+  </div>
+
+  <div class="showcase-grid">
+
+    <div class="showcase-img large">
+      <div class="img-placeholder" style="background: linear-gradient(135deg, #1a1a2e, #0f3460);">
+        <div class="img-emoji">🏮</div>
+        <div class="img-label">Main Dining Hall</div>
+      </div>
+      <div class="img-overlay"></div>
+    </div>
+
+    <div class="showcase-img">
+      <div class="img-placeholder" style="background: linear-gradient(135deg, #16213e, #1a1a2e);">
+        <div class="img-emoji">🌿</div>
+        <div class="img-label">Garden Area</div>
+      </div>
+      <div class="img-overlay"></div>
+    </div>
+
+    <div class="showcase-img">
+      <div class="img-placeholder" style="background: linear-gradient(135deg, #0f3460, #16213e);">
+        <div class="img-emoji">👑</div>
+        <div class="img-label">VIP Section</div>
+      </div>
+      <div class="img-overlay"></div>
+    </div>
+
+  </div>
+
+
+  <!-- Features -->
+  <div class="features">
+    <div class="feature-card">
+      <div class="icon">🍛</div>
+      <h3>Authentic Food</h3>
+      <p>Traditional recipes made with fresh ingredients every single day</p>
+    </div>
+    <div class="feature-card">
+      <div class="icon">🪑</div>
+      <h3>10 Tables</h3>
+      <p>Comfortable seating for all — from couples to large families</p>
+    </div>
+    <div class="feature-card">
+      <div class="icon">🚀</div>
+      <h3>Pre-Order</h3>
+      <p>Book your table and pre-order food — ready when you arrive!</p>
+    </div>
+    <div class="feature-card">
+      <div class="icon">🛵</div>
+      <h3>Home Delivery</h3>
+      <p>Order online and get fresh food delivered to your doorstep</p>
+    </div>
+  </div>
+
+</div>
+
+<!-- Reviews Section -->
+<div class="reviews-section">
+  <h2>What Our Customers Say</h2>
+  {% if reviews %}
+  <div class="reviews-grid">
+    {% for review in reviews %}
+    <div class="review-card">
+      <div class="review-top">
+        <span class="reviewer">{{ review[1] }}</span>
+        <span class="stars">{% for i in range(review[2]) %}⭐{% endfor %}</span>
+      </div>
+      <p class="review-text">{{ review[3] }}</p>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="no-reviews">No reviews yet — be the first to share your experience! <a href="/reviews" style="color:#f5a623;">Write a Review</a></div>
+  {% endif %}
+</div>
+
+<!-- CTA -->
+<div class="cta-section">
+  <h2>Ready to Dine With Us?</h2>
+  <p>Book your table now or order online — we're waiting for you!</p>
+  <div class="btn-group">
+    <a href="/book" class="btn btn-primary">📅 Reserve a Table</a>
+    <a href="/menu" class="btn btn-secondary">🛵 Order Online</a>
+  </div>
+</div>
+
+<footer>
+  <p>© 2025 Veer Restaurant | Vehari, near Peer Murad | 03261412699</p>
+</footer>
+
+<!-- WhatsApp -->
+<a href="https://wa.me/923261412699" target="_blank" class="whatsapp-float">
+  <svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" viewBox="0 0 24 24" fill="white"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+</a>
+
+<div class="social-bar">
+<a href="https://www.facebook.com/share/1CVfGJ6Eyo/" target="_blank" title="Facebook" style="background:#1877f2; width:42px; height:42px; display:flex; align-items:center; justify-content:center; border-radius:0 8px 8px 0; transition: width 0.3s;">
+    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="white"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
+</a>
+<a href="https://www.instagram.com/adeeb_7214?igsh=MXB3eXVtMTdkb2Jhbg==" target="_blank" title="Instagram" style="background:#e1306c; width:42px; height:42px; display:flex; align-items:center; justify-content:center; border-radius:0 8px 8px 0; transition: width 0.3s;">
+    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="white"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/></svg>
+</a>
+<a href="https://wa.me/qr/MF6L32TUJOCNC1" target="_blank" title="WhatsApp" style="background:#25d366; width:42px; height:42px; display:flex; align-items:center; justify-content:center; border-radius:0 8px 8px 0; transition: width 0.3s;">
+    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="white"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+</a>
+</div>
+
+<style>
+.whatsapp-float { position: fixed; bottom: 30px; right: 30px; background: #25d366; width: 60px; height: 60px; border-radius: 50%; display: flex; align-items: center; justify-content: center; box-shadow: 0 6px 20px rgba(37,211,102,0.5); z-index: 9999; transition: all 0.3s; animation: pulse 2s infinite; }
+.whatsapp-float:hover { transform: scale(1.1); }
+@keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(37,211,102,0.6); } 70% { box-shadow: 0 0 0 15px rgba(37,211,102,0); } 100% { box-shadow: 0 0 0 0 rgba(37,211,102,0); } }
+.social-bar { position: fixed; left: 0; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; gap: 2px; z-index: 9999; }
+.social-bar a:hover { width: 55px !important; }
+</style>
+
+</body>
+</html>

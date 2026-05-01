@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Book a Table - Veer Restaurant</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Poppins', sans-serif; background: linear-gradient(135deg, #1a1a2e, #16213e, #0f3460); min-height: 100vh; color: white; }
+    nav { display: flex; justify-content: space-between; align-items: center; padding: 20px 60px; background: rgba(255,255,255,0.05); backdrop-filter: blur(10px); }
+    nav .logo { font-family: 'Playfair Display', serif; font-size: 28px; color: #f5a623; }
+    nav a { color: white; text-decoration: none; margin-left: 30px; font-size: 15px; transition: color 0.3s; }
+    nav a:hover { color: #f5a623; }
+    .page-header { text-align: center; padding: 50px 20px 30px; }
+    .page-header h1 { font-family: 'Playfair Display', serif; font-size: 48px; color: #f5a623; margin-bottom: 10px; }
+    .page-header p { color: #aaa; font-size: 16px; }
+    .container { max-width: 900px; margin: 0 auto; padding: 20px 30px 60px; }
+    .steps { display: flex; justify-content: center; align-items: center; margin-bottom: 40px; gap: 0; }
+    .step { display: flex; align-items: center; gap: 10px; }
+    .step-circle { width: 38px; height: 38px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 15px; border: 2px solid rgba(255,255,255,0.2); color: #aaa; transition: all 0.3s; }
+    .step-circle.active { background: linear-gradient(135deg, #f5a623, #f53b57); border-color: transparent; color: white; }
+    .step-circle.done { background: rgba(0,200,100,0.3); border-color: #4caf50; color: #4caf50; }
+    .step-label { font-size: 12px; color: #aaa; }
+    .step-label.active { color: #f5a623; font-weight: 600; }
+    .step-line { width: 50px; height: 2px; background: rgba(255,255,255,0.15); margin: 0 8px; }
+    .form-box { background: rgba(255,255,255,0.07); border: 1px solid rgba(245,166,35,0.3); border-radius: 20px; padding: 35px; margin-bottom: 25px; }
+    .form-box h2 { font-family: 'Playfair Display', serif; color: #f5a623; font-size: 24px; margin-bottom: 25px; }
+    .input-row { display: flex; gap: 20px; flex-wrap: wrap; }
+    .input-group { flex: 1; min-width: 200px; margin-bottom: 18px; }
+    .input-group label { display: block; color: #f5a623; font-size: 12px; font-weight: 600; margin-bottom: 7px; text-transform: uppercase; letter-spacing: 1px; }
+    .input-group input { width: 100%; padding: 13px 16px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.15); background: rgba(255,255,255,0.08); color: white; font-size: 14px; font-family: 'Poppins', sans-serif; outline: none; transition: border 0.3s; }
+    .input-group input:focus { border-color: #f5a623; }
+    .input-group input::placeholder { color: #888; }
+    input[type="date"]::-webkit-calendar-picker-indicator,
+    input[type="time"]::-webkit-calendar-picker-indicator { filter: invert(1); }
+    .btn-check { width: 100%; padding: 15px; background: linear-gradient(135deg, #f5a623, #f53b57); border: none; border-radius: 50px; color: white; font-size: 16px; font-weight: 700; cursor: pointer; font-family: 'Poppins', sans-serif; transition: all 0.3s; }
+    .btn-check:hover { transform: translateY(-3px); box-shadow: 0 10px 30px rgba(245,166,35,0.5); }
+    #tablesSection { display: none; }
+    .tables-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 15px; margin-bottom: 20px; }
+    .table-card { background: rgba(255,255,255,0.07); border: 2px solid rgba(255,255,255,0.1); border-radius: 18px; padding: 20px; text-align: center; cursor: pointer; transition: all 0.3s; position: relative; }
+    .table-card:hover:not(.booked) { border-color: #f5a623; transform: translateY(-5px); background: rgba(245,166,35,0.1); }
+    .table-card.selected { border-color: #f5a623; background: rgba(245,166,35,0.15); transform: translateY(-5px); box-shadow: 0 10px 30px rgba(245,166,35,0.3); }
+    .table-card.booked { opacity: 0.4; cursor: not-allowed; }
+    .table-emoji { font-size: 40px; margin-bottom: 10px; }
+    .table-name { font-weight: 700; font-size: 14px; margin-bottom: 4px; }
+    .table-view { color: #f5a623; font-size: 11px; font-weight: 600; margin-bottom: 5px; }
+    .table-capacity { color: #aaa; font-size: 11px; margin-bottom: 6px; }
+    .table-desc { color: #bbb; font-size: 10px; line-height: 1.5; }
+    .booked-badge { position: absolute; top: 10px; right: 10px; background: #f53b57; color: white; font-size: 9px; font-weight: 700; padding: 2px 7px; border-radius: 50px; }
+    .available-badge { position: absolute; top: 10px; right: 10px; background: #4caf50; color: white; font-size: 9px; font-weight: 700; padding: 2px 7px; border-radius: 50px; }
+    .selected-badge { position: absolute; top: 10px; left: 10px; background: linear-gradient(135deg, #f5a623, #f53b57); color: white; font-size: 9px; font-weight: 700; padding: 2px 7px; border-radius: 50px; }
+    .legend { display: flex; gap: 20px; margin-bottom: 15px; flex-wrap: wrap; }
+    .legend-item { display: flex; align-items: center; gap: 8px; font-size: 12px; color: #aaa; }
+    .legend-dot { width: 10px; height: 10px; border-radius: 50%; }
+    #detailsSection { display: none; }
+    #orderTypeSection { display: none; }
+    #preOrderSection { display: none; }
+    .selected-table-info { background: rgba(245,166,35,0.1); border: 1px solid rgba(245,166,35,0.3); border-radius: 15px; padding: 18px; margin-bottom: 22px; display: flex; align-items: center; gap: 15px; }
+    .selected-table-info .big-emoji { font-size: 38px; }
+    .selected-table-info h4 { color: #f5a623; font-size: 15px; margin-bottom: 4px; }
+    .selected-table-info p { color: #aaa; font-size: 12px; }
+    .order-type-cards { display: flex; gap: 15px; margin-bottom: 22px; flex-wrap: wrap; }
+    .order-type-card { flex: 1; min-width: 200px; background: rgba(255,255,255,0.07); border: 2px solid rgba(255,255,255,0.1); border-radius: 18px; padding: 25px 20px; text-align: center; cursor: pointer; transition: all 0.3s; }
+    .order-type-card:hover { border-color: rgba(245,166,35,0.4); transform: translateY(-3px); }
+    .order-type-card.selected { border-color: #f5a623; background: rgba(245,166,35,0.1); }
+    .order-type-card .ot-icon { font-size: 45px; margin-bottom: 12px; }
+    .order-type-card h3 { color: #f5a623; font-size: 16px; margin-bottom: 8px; }
+    .order-type-card p { color: #bbb; font-size: 12px; line-height: 1.6; }
+    .order-type-card .ot-badge { display: inline-block; margin-top: 10px; padding: 4px 12px; border-radius: 50px; font-size: 11px; font-weight: 700; }
+    .badge-recommended { background: rgba(0,200,100,0.2); color: #4caf50; border: 1px solid #4caf50; }
+    .badge-classic { background: rgba(245,166,35,0.2); color: #f5a623; border: 1px solid #f5a623; }
+    .pre-order-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; margin-bottom: 20px; }
+    .pre-item { background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 15px; display: flex; flex-direction: column; }
+    .pre-item-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .pre-item-name { font-size: 13px; font-weight: 600; }
+    .pre-item-price { color: #f5a623; font-size: 13px; font-weight: 700; }
+    .qty-control { display: flex; align-items: center; gap: 10px; justify-content: center; }
+    .qty-btn { width: 28px; height: 28px; border-radius: 50%; border: none; background: linear-gradient(135deg, #f5a623, #f53b57); color: white; font-size: 16px; cursor: pointer; display: flex; align-items: center; justify-content: center; font-family: 'Poppins', sans-serif; }
+    .qty-num { font-size: 15px; font-weight: 700; min-width: 20px; text-align: center; }
+    .pre-order-total { background: rgba(245,166,35,0.1); border: 1px solid rgba(245,166,35,0.3); border-radius: 12px; padding: 15px 20px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+    .pre-order-total span:first-child { color: #aaa; font-size: 14px; }
+    .pre-order-total span:last-child { color: #f5a623; font-size: 20px; font-weight: 700; }
+    .btn-confirm { width: 100%; padding: 15px; background: linear-gradient(135deg, #f5a623, #f53b57); border: none; border-radius: 50px; color: white; font-size: 16px; font-weight: 700; cursor: pointer; font-family: 'Poppins', sans-serif; transition: all 0.3s; margin-top: 5px; }
+    .btn-confirm:hover { transform: translateY(-3px); box-shadow: 0 10px 30px rgba(245,166,35,0.5); }
+    .btn-back { width: 100%; padding: 12px; background: transparent; border: 1px solid rgba(255,255,255,0.2); border-radius: 50px; color: #aaa; font-size: 14px; cursor: pointer; font-family: 'Poppins', sans-serif; transition: all 0.3s; margin-top: 10px; }
+    .btn-back:hover { border-color: #f5a623; color: #f5a623; }
+    .loading { text-align: center; padding: 40px; color: #aaa; display: none; }
+    .section-divider { color: #f5a623; font-size: 14px; font-weight: 600; margin-bottom: 15px; padding-bottom: 8px; border-bottom: 1px solid rgba(245,166,35,0.2); }
+  </style>
+</head>
+<body>
+
+<nav>
+  <div class="logo">🍽️ Veer Restaurant</div>
+  <div>
+    <a href="/">Home</a>
+    <a href="/menu">Menu</a>
+    <a href="/book">Book Table</a>
+    <a href="/rooms">🏨 Book Room</a>
+    <a href="/reviews">Reviews</a>
+    <a href="/offers">Offers</a>
+    <a href="/gallery">Gallery</a>
+    <a href="/about">About</a>
+    <a href="/contact">Contact</a>
+  </div>
+</nav>
+
+<div class="page-header">
+  <h1>Book a Table</h1>
+  <p>Choose your table and optionally pre-order your food!</p>
+</div>
+
+<div class="container">
+
+  <!-- Steps -->
+  <div class="steps">
+    <div class="step">
+      <div class="step-circle active" id="step1circle">1</div>
+      <span class="step-label active" id="step1label">Date & Time</span>
+    </div>
+    <div class="step-line"></div>
+    <div class="step">
+      <div class="step-circle" id="step2circle">2</div>
+      <span class="step-label" id="step2label">Choose Table</span>
+    </div>
+    <div class="step-line"></div>
+    <div class="step">
+      <div class="step-circle" id="step3circle">3</div>
+      <span class="step-label" id="step3label">Order Type</span>
+    </div>
+    <div class="step-line"></div>
+    <div class="step">
+      <div class="step-circle" id="step4circle">4</div>
+      <span class="step-label" id="step4label">Your Details</span>
+    </div>
+  </div>
+
+  <!-- Step 1: Date & Time -->
+  <div class="form-box" id="dateTimeSection">
+    <h2>📅 Select Date & Time</h2>
+    <div class="input-row">
+      <div class="input-group">
+        <label>Date</label>
+        <input type="date" id="dateInput" required>
+      </div>
+      <div class="input-group">
+        <label>Time</label>
+        <input type="time" id="timeInput" required>
+      </div>
+    </div>
+    <button class="btn-check" onclick="checkTables()">Check Available Tables →</button>
+  </div>
+
+  <!-- Step 2: Table Selection -->
+  <div id="tablesSection">
+    <div class="form-box">
+      <h2>🪑 Choose Your Table</h2>
+      <div class="legend">
+        <div class="legend-item"><div class="legend-dot" style="background:#4caf50;"></div> Available</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#f53b57;"></div> Booked</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#f5a623;"></div> Selected</div>
+      </div>
+      <div class="loading" id="loadingMsg">Loading tables... ⏳</div>
+      <div class="tables-grid" id="tablesGrid"></div>
+      <button class="btn-back" onclick="goBack(1)">← Change Date/Time</button>
+    </div>
+  </div>
+
+  <!-- Step 3: Order Type -->
+  <div id="orderTypeSection">
+    <div class="form-box">
+      <h2>🍽️ How Would You Like to Order?</h2>
+      <div class="selected-table-info" id="selectedTableInfo2"></div>
+      <div class="order-type-cards">
+        <div class="order-type-card" id="preOrderCard" onclick="selectOrderType('pre-order')">
+          <div class="ot-icon">🚀</div>
+          <h3>Pre-Order Now</h3>
+          <p>Order your food now — it will be ready when you arrive! No waiting.</p>
+          <span class="ot-badge badge-recommended">⭐ Recommended</span>
+        </div>
+        <div class="order-type-card" id="dineInCard" onclick="selectOrderType('dine-in')">
+          <div class="ot-icon">🪑</div>
+          <h3>Order at Table</h3>
+          <p>Come to the restaurant and order when you're ready. Classic dining experience.</p>
+          <span class="ot-badge badge-classic">Classic</span>
+        </div>
+      </div>
+      <button class="btn-back" onclick="goBack(2)">← Change Table</button>
+    </div>
+  </div>
+
+  <!-- Step 4: Details + Pre Order -->
+  <div id="detailsSection">
+    <div class="form-box">
+      <h2>👤 Your Details</h2>
+      <div class="selected-table-info" id="selectedTableInfo"></div>
+
+      <form method="POST" action="/book" id="bookingForm">
+        <input type="hidden" name="date" id="hiddenDate">
+        <input type="hidden" name="time" id="hiddenTime">
+        <input type="hidden" name="table_no" id="hiddenTable">
+        <input type="hidden" name="order_type" id="hiddenOrderType">
+        <input type="hidden" name="pre_order_items" id="hiddenPreItems">
+        <input type="hidden" name="pre_order_total" id="hiddenPreTotal">
+
+        <div class="input-group">
+          <label>Full Name</label>
+          <input type="text" name="name" placeholder="Enter your full name" required>
+        </div>
+        <div class="input-group">
+          <label>Email Address</label>
+          <input type="email" name="email" placeholder="Enter your email" required>
+        </div>
+
+        <!-- Pre Order Menu -->
+        <div id="preOrderSection">
+          <div class="section-divider">🛒 Select Your Pre-Order Items</div>
+
+          <div class="pre-order-grid" id="preOrderGrid">
+
+            <div class="pre-item">
+              <div class="pre-item-top"><span class="pre-item-name">Biryani</span><span class="pre-item-price">Rs 300</span></div>
+              <div class="qty-control"><button type="button" class="qty-btn" onclick="changeQty('Biryani',300,-1)">−</button><span class="qty-num" id="qty_Biryani">0</span><button type="button" class="qty-btn" onclick="changeQty('Biryani',300,1)">+</button></div>
+            </div>
+
+            <div class="pre-item">
+              <div class="pre-item-top"><span class="pre-item-name">Chicken Karahi</span><span class="pre-item-price">Rs 1,500</span></div>
+              <div class="qty-control"><button type="button" class="qty-btn" onclick="changeQty('Chicken Karahi',1500,-1)">−</button><span class="qty-num" id="qty_Chicken Karahi">0</span><button type="button" class="qty-btn" onclick="changeQty('Chicken Karahi',1500,1)">+</button></div>
+            </div>
+
+            <div class="pre-item">
+              <div class="pre-item-top"><span class="pre-item-name">Mutton Karahi</span><span class="pre-item-price">Rs 2,200</span></div>
+              <div class="qty-control"><button type="button" class="qty-btn" onclick="changeQty('Mutton Karahi',2200,-1)">−</button><span class="qty-num" id="qty_Mutton Karahi">0</span><button type="button" class="qty-btn" onclick="changeQty('Mutton Karahi',2200,1)">+</button></div>
+            </div>
+
+            <div class="pre-item">
+              <div class="pre-item-top"><span class="pre-item-name">Chicken Handi</span><span class="pre-item-price">Rs 1,200</span></div>
+              <div class="qty-control"><button type="button" class="qty-btn" onclick="changeQty('Chicken Handi',1200,-1)">−</button><span class="qty-num" id="qty_Chicken Handi">0</span><button type="button" class="qty-btn" onclick="changeQty('Chicken Handi',1200,1)">+</button></div>
+            </div>
+
+            <div class="pre-item">
+              <div class="pre-item-top"><span class="pre-item-name">Zinger Burger</span><span class="pre-item-price">Rs 500</span></div>
+              <div class="qty-control"><button type="button" class="qty-btn" onclick="changeQty('Zinger Burger',500,-1)">−</button><span class="qty-num" id="qty_Zinger Burger">0</span><button type="button" class="qty-btn" onclick="changeQty('Zinger Burger',500,1)">+</button></div>
+            </div>
+
+            <div class="pre-item">
+              <div class="pre-item-top"><span class="pre-item-name">Beef Burger</span><span class="pre-item-price">Rs 600</span></div>
+              <div class="qty-control"><button type="button" class="qty-btn" onclick="changeQty('Beef Burger',600,-1)">−</button><span class="qty-num" id="qty_Beef Burger">0</span><button type="button" class="qty-btn" onclick="changeQty('Beef Burger',600,1)">+</button></div>
+            </div>
+
+            <div class="pre-item">
+              <div class="pre-item-top"><span class="pre-item-name">Pizza Small</span><span class="pre-item-price">Rs 1,200</span></div>
+              <div class="qty-control"><button type="button" class="qty-btn" onclick="changeQty('Pizza Small',1200,-1)">−</button><span class="qty-num" id="qty_Pizza Small">0</span><button type="button" class="qty-btn" onclick="changeQty('Pizza Small',1200,1)">+</button></div>
+            </div>
+
+            <div class="pre-item">
+              <div class="pre-item-top"><span class="pre-item-name">Pizza Large</span><span class="pre-item-price">Rs 2,000</span></div>
+              <div class="qty-control"><button type="button" class="qty-btn" onclick="changeQty('Pizza Large',2000,-1)">−</button><span class="qty-num" id="qty_Pizza Large">0</span><button type="button" class="qty-btn" onclick="changeQty('Pizza Large',2000,1)">+</button></div>
+            </div>
+
+            <div class="pre-item">
+              <div class="pre-item-top"><span class="pre-item-name">Coke</span><span class="pre-item-price">Rs 150</span></div>
+              <div class="qty-control"><button type="button" class="qty-btn" onclick="changeQty('Coke',150,-1)">−</button><span class="qty-num" id="qty_Coke">0</span><button type="button" class="qty-btn" onclick="changeQty('Coke',150,1)">+</button></div>
+            </div>
+
+            <div class="pre-item">
+              <div class="pre-item-top"><span class="pre-item-name">Fresh Juice</span><span class="pre-item-price">Rs 250</span></div>
+              <div class="qty-control"><button type="button" class="qty-btn" onclick="changeQty('Fresh Juice',250,-1)">−</button><span class="qty-num" id="qty_Fresh Juice">0</span><button type="button" class="qty-btn" onclick="changeQty('Fresh Juice',250,1)">+</button></div>
+            </div>
+
+            <div class="pre-item">
+              <div class="pre-item-top"><span class="pre-item-name">Lassi</span><span class="pre-item-price">Rs 200</span></div>
+              <div class="qty-control"><button type="button" class="qty-btn" onclick="changeQty('Lassi',200,-1)">−</button><span class="qty-num" id="qty_Lassi">0</span><button type="button" class="qty-btn" onclick="changeQty('Lassi',200,1)">+</button></div>
+            </div>
+
+            <div class="pre-item">
+              <div class="pre-item-top"><span class="pre-item-name">Ice Cream</span><span class="pre-item-price">Rs 200</span></div>
+              <div class="qty-control"><button type="button" class="qty-btn" onclick="changeQty('Ice Cream',200,-1)">−</button><span class="qty-num" id="qty_Ice Cream">0</span><button type="button" class="qty-btn" onclick="changeQty('Ice Cream',200,1)">+</button></div>
+            </div>
+
+            <div class="pre-item">
+              <div class="pre-item-top"><span class="pre-item-name">Gulab Jamun</span><span class="pre-item-price">Rs 180</span></div>
+              <div class="qty-control"><button type="button" class="qty-btn" onclick="changeQty('Gulab Jamun',180,-1)">−</button><span class="qty-num" id="qty_Gulab Jamun">0</span><button type="button" class="qty-btn" onclick="changeQty('Gulab Jamun',180,1)">+</button></div>
+            </div>
+
+            <div class="pre-item">
+              <div class="pre-item-top"><span class="pre-item-name">Kheer</span><span class="pre-item-price">Rs 150</span></div>
+              <div class="qty-control"><button type="button" class="qty-btn" onclick="changeQty('Kheer',150,-1)">−</button><span class="qty-num" id="qty_Kheer">0</span><button type="button" class="qty-btn" onclick="changeQty('Kheer',150,1)">+</button></div>
+            </div>
+
+          </div>
+
+          <div class="pre-order-total">
+            <span>Pre-Order Total:</span>
+            <span id="preOrderTotalDisplay">Rs 0</span>
+          </div>
+        </div>
+
+        <button type="submit" class="btn-confirm" onclick="prepareSubmit()">Confirm Booking ✓</button>
+        <button type="button" class="btn-back" onclick="goBack(3)">← Change Order Type</button>
+      </form>
+    </div>
+  </div>
+
+</div>
+
+<!-- WhatsApp -->
+<a href="https://wa.me/923261412699" target="_blank" class="whatsapp-float">
+  <svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" viewBox="0 0 24 24" fill="white"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+</a>
+
+<div class="social-bar">
+<a href="https://www.facebook.com/share/1CVfGJ6Eyo/" target="_blank" title="Facebook" style="background:#1877f2; width:42px; height:42px; display:flex; align-items:center; justify-content:center; border-radius:0 8px 8px 0; transition: width 0.3s;">
+    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="white"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
+</a>
+<a href="https://www.instagram.com/adeeb_7214?igsh=MXB3eXVtMTdkb2Jhbg==" target="_blank" title="Instagram" style="background:#e1306c; width:42px; height:42px; display:flex; align-items:center; justify-content:center; border-radius:0 8px 8px 0; transition: width 0.3s;">
+    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="white"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/></svg>
+</a>
+<a href="https://wa.me/qr/MF6L32TUJOCNC1" target="_blank" title="WhatsApp" style="background:#25d366; width:42px; height:42px; display:flex; align-items:center; justify-content:center; border-radius:0 8px 8px 0; transition: width 0.3s;">
+    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="white"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+</a>
+</div>
+<style>
+.whatsapp-float { position: fixed; bottom: 30px; right: 30px; background: #25d366; width: 60px; height: 60px; border-radius: 50%; display: flex; align-items: center; justify-content: center; box-shadow: 0 6px 20px rgba(37,211,102,0.5); z-index: 9999; transition: all 0.3s; animation: pulse 2s infinite; }
+.whatsapp-float:hover { transform: scale(1.1); }
+@keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(37,211,102,0.6); } 70% { box-shadow: 0 0 0 15px rgba(37,211,102,0); } 100% { box-shadow: 0 0 0 0 rgba(37,211,102,0); } }
+</style>
+
+<script>
+  let selectedTable = null;
+  let selectedDate = '';
+  let selectedTime = '';
+  let selectedOrderType = '';
+  let selectedTableData = {};
+  let preOrderCart = {};
+
+  function checkTables() {
+    const date = document.getElementById('dateInput').value;
+    const time = document.getElementById('timeInput').value;
+    if (!date || !time) { alert('Please select both date and time!'); return; }
+    selectedDate = date;
+    selectedTime = time;
+    document.getElementById('dateTimeSection').style.display = 'none';
+    document.getElementById('tablesSection').style.display = 'block';
+    document.getElementById('loadingMsg').style.display = 'block';
+    document.getElementById('tablesGrid').innerHTML = '';
+    setStep(2);
+    const formData = new FormData();
+    formData.append('date', date);
+    formData.append('time', time);
+    fetch('/check_tables', { method: 'POST', body: formData })
+      .then(res => res.json())
+      .then(tables => {
+        document.getElementById('loadingMsg').style.display = 'none';
+        let html = '';
+        tables.forEach(t => {
+          if (t.booked) {
+            html += `<div class="table-card booked"><span class="booked-badge">Booked</span><div class="table-emoji">${t.emoji}</div><div class="table-name">${t.name}</div><div class="table-view">${t.view}</div><div class="table-capacity">👥 Up to ${t.capacity}</div><div class="table-desc">${t.desc}</div></div>`;
+          } else {
+            html += `<div class="table-card" id="tcard_${t.table_no}" onclick="selectTable(${t.table_no},'${t.name}','${t.view}',${t.capacity},'${t.desc}','${t.emoji}')"><span class="available-badge">Available</span><div class="table-emoji">${t.emoji}</div><div class="table-name">${t.name}</div><div class="table-view">${t.view}</div><div class="table-capacity">👥 Up to ${t.capacity}</div><div class="table-desc">${t.desc}</div></div>`;
+          }
+        });
+        document.getElementById('tablesGrid').innerHTML = html;
+      });
+  }
+
+  function selectTable(no, name, view, capacity, desc, emoji) {
+    selectedTable = no;
+    selectedTableData = {no, name, view, capacity, desc, emoji};
+    document.querySelectorAll('.table-card').forEach(c => { c.classList.remove('selected'); const sb = c.querySelector('.selected-badge'); if(sb) sb.remove(); });
+    const card = document.getElementById('tcard_' + no);
+    card.classList.add('selected');
+    const badge = document.createElement('span');
+    badge.className = 'selected-badge';
+    badge.textContent = '✓ Selected';
+    card.appendChild(badge);
+    setTimeout(() => {
+      document.getElementById('tablesSection').style.display = 'none';
+      document.getElementById('orderTypeSection').style.display = 'block';
+      document.getElementById('selectedTableInfo2').innerHTML = `<div class="big-emoji">${emoji}</div><div><h4>${name} — ${view}</h4><p>👥 Up to ${capacity} persons | ${desc}</p><p style="color:#f5a623;margin-top:5px;">📅 ${selectedDate} at ${selectedTime}</p></div>`;
+      setStep(3);
+    }, 300);
+  }
+
+  function selectOrderType(type) {
+    selectedOrderType = type;
+    document.getElementById('preOrderCard').classList.remove('selected');
+    document.getElementById('dineInCard').classList.remove('selected');
+    document.getElementById(type === 'pre-order' ? 'preOrderCard' : 'dineInCard').classList.add('selected');
+    setTimeout(() => {
+      document.getElementById('orderTypeSection').style.display = 'none';
+      document.getElementById('detailsSection').style.display = 'block';
+      const t = selectedTableData;
+      document.getElementById('selectedTableInfo').innerHTML = `<div class="big-emoji">${t.emoji}</div><div><h4>${t.name} — ${t.view}</h4><p>👥 Up to ${t.capacity} | ${type === 'pre-order' ? '🚀 Pre-Order' : '🪑 Dine-in'}</p><p style="color:#f5a623;margin-top:5px;">📅 ${selectedDate} at ${selectedTime}</p></div>`;
+      document.getElementById('hiddenDate').value = selectedDate;
+      document.getElementById('hiddenTime').value = selectedTime;
+      document.getElementById('hiddenTable').value = t.no;
+      document.getElementById('hiddenOrderType').value = type;
+      if (type === 'pre-order') {
+        document.getElementById('preOrderSection').style.display = 'block';
+      } else {
+        document.getElementById('preOrderSection').style.display = 'none';
+      }
+      setStep(4);
+    }, 300);
+  }
+
+  function changeQty(name, price, change) {
+    if (!preOrderCart[name]) preOrderCart[name] = {price, qty: 0};
+    preOrderCart[name].qty = Math.max(0, preOrderCart[name].qty + change);
+    const el = document.getElementById('qty_' + name);
+    if (el) el.textContent = preOrderCart[name].qty;
+    updatePreTotal();
+  }
+
+  function updatePreTotal() {
+    let total = 0;
+    Object.values(preOrderCart).forEach(item => { total += item.price * item.qty; });
+    document.getElementById('preOrderTotalDisplay').textContent = 'Rs ' + total.toLocaleString();
+  }
+
+  function prepareSubmit() {
+    if (selectedOrderType === 'pre-order') {
+      const items = Object.entries(preOrderCart)
+        .filter(([k,v]) => v.qty > 0)
+        .map(([k,v]) => `${k} x${v.qty}`)
+        .join(', ');
+      const total = Object.values(preOrderCart).reduce((s,i) => s + i.price * i.qty, 0);
+      document.getElementById('hiddenPreItems').value = items;
+      document.getElementById('hiddenPreTotal').value = total;
+    }
+  }
+
+  function goBack(step) {
+    if (step === 1) {
+      document.getElementById('tablesSection').style.display = 'none';
+      document.getElementById('dateTimeSection').style.display = 'block';
+      setStep(1);
+    } else if (step === 2) {
+      document.getElementById('orderTypeSection').style.display = 'none';
+      document.getElementById('tablesSection').style.display = 'block';
+      setStep(2);
+    } else if (step === 3) {
+      document.getElementById('detailsSection').style.display = 'none';
+      document.getElementById('orderTypeSection').style.display = 'block';
+      setStep(3);
+    }
+  }
+
+  function setStep(n) {
+    for (let i = 1; i <= 4; i++) {
+      const circle = document.getElementById('step' + i + 'circle');
+      const label = document.getElementById('step' + i + 'label');
+      if (i < n) { circle.className = 'step-circle done'; circle.textContent = '✓'; label.className = 'step-label'; }
+      else if (i === n) { circle.className = 'step-circle active'; circle.textContent = i; label.className = 'step-label active'; }
+      else { circle.className = 'step-circle'; circle.textContent = i; label.className = 'step-label'; }
+    }
+  }
+</script>
+
+</body>
+</html>

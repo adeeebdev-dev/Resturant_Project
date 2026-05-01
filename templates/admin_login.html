@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Login - Veer Restaurant</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Poppins', sans-serif; background: linear-gradient(135deg, #1a1a2e, #16213e, #0f3460); min-height: 100vh; display: flex; align-items: center; justify-content: center; }
+    .login-box { background: rgba(255,255,255,0.07); border: 1px solid rgba(245,166,35,0.3); border-radius: 25px; padding: 50px 40px; width: 100%; max-width: 420px; backdrop-filter: blur(10px); text-align: center; }
+    .lock-icon { font-size: 60px; margin-bottom: 20px; }
+    h1 { font-family: 'Playfair Display', serif; color: #f5a623; font-size: 32px; margin-bottom: 8px; }
+    p { color: #aaa; font-size: 14px; margin-bottom: 35px; }
+    .input-group { margin-bottom: 18px; text-align: left; }
+    .input-group label { display: block; color: #f5a623; font-size: 12px; font-weight: 600; margin-bottom: 7px; text-transform: uppercase; letter-spacing: 1px; }
+    .input-group input { width: 100%; padding: 14px 18px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.15); background: rgba(255,255,255,0.08); color: white; font-size: 15px; font-family: 'Poppins', sans-serif; outline: none; transition: border 0.3s; }
+    .input-group input:focus { border-color: #f5a623; }
+    .input-group input::placeholder { color: #888; }
+    .error { background: rgba(245,59,87,0.15); border: 1px solid rgba(245,59,87,0.4); border-radius: 10px; padding: 12px; color: #f53b57; font-size: 13px; margin-bottom: 20px; }
+    .btn { width: 100%; padding: 15px; background: linear-gradient(135deg, #f5a623, #f53b57); border: none; border-radius: 50px; color: white; font-size: 16px; font-weight: 700; cursor: pointer; font-family: 'Poppins', sans-serif; transition: all 0.3s; margin-top: 8px; }
+    .btn:hover { transform: translateY(-3px); box-shadow: 0 10px 30px rgba(245,166,35,0.5); }
+    .hint { color: #666; font-size: 12px; margin-top: 20px; }
+  </style>
+</head>
+<body>
+  <div class="login-box">
+    <div class="lock-icon">🔐</div>
+    <h1>Admin Login</h1>
+    <p>Veer Restaurant Management Panel</p>
+    {% if error %}
+    <div class="error">{{ error }}</div>
+    {% endif %}
+    <form method="POST">
+      <div class="input-group">
+        <label>Username</label>
+        <input type="text" name="username" placeholder="Enter username" required>
+      </div>
+      <div class="input-group">
+        <label>Password</label>
+        <input type="password" name="password" placeholder="Enter password" required>
+      </div>
+      <button type="submit" class="btn">Login to Panel</button>
+    </form>
+    <p class="hint">Default: admin / admin123</p>
+  </div>
+</body>
+</html>
